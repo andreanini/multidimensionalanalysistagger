@@ -30,3 +30,10 @@ perl mat_cli.pl inspect      FILE   # HTML view of the Dimension features of one
 The options match the GUI settings: `--all-tags`, `--zscore-correction`, `--ttr N` and `--dims 1,2,...`. The folder `standford-tagger/` contains the same Stanford tagger as the Windows version (3.1.4 with `wsj-0-18-left3words.tagger`), and the CLI uses it by default. To use another copy, set `--stanford-dir DIR` or the `MAT_STANFORD_DIR` environment variable. It uses `wsj-0-18-left3words.tagger` if that model is present (as the Windows version does), and otherwise `models/english-left3words-distsim.tagger`. Use `--model` to choose a different model. Run `perl mat_cli.pl --help` for the full list.
 
 Results are written to the same places as in the Windows version. As in the GUI, curly quotes in the input texts are replaced with straight quotes in place before tagging.
+
+Differences from the Windows GUI:
+
+- Hidden files (names starting with `.`, such as `.DS_Store`) in an input folder are ignored. The GUI stops with an error when it finds one.
+- Texts are processed in alphabetical order, so they appear in that order in the CSV files and graphs. The GUI uses the order in which the file system lists them.
+
+Note for developers: the analysis modules read folders with `readdir` and start at index 2, assuming that `.` and `..` are always the first two entries. They also derive the number of texts from that, as `@files-2`. Windows (NTFS) usually returns entries in that order, but Linux and macOS file systems do not guarantee it. `mat_cli.pl` therefore replaces `readdir` for these modules with a version that returns `.` and `..` first, followed by the other entries sorted, without hidden files. The modules themselves are unchanged and still rely on this order when used without the CLI.
