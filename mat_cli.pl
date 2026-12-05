@@ -171,6 +171,23 @@ $correction_no  = $widget->(checked => !$opt{'zscore-correction'});
 $tokens_for_ttr = $opt{ttr};
 
 #------------------------------------------------------------------------------
+# Compatibility with Graphics::Toolkit::Color 2.x
+#
+# Chart up to at least v2.403.9 calls $color->rgb on Graphics::Toolkit::Color
+# objects. Graphics::Toolkit::Color 2.00 removed that method in favour of
+# values(), which returns the same (red, green, blue) list. Distributions that
+# ship the latest of both (e.g. Manjaro, Arch, CPAN) therefore fail with
+# 'Can't locate object method "rgb" via package "Graphics::Toolkit::Color"'.
+# Older Chart releases (e.g. Debian/Ubuntu) do not use the module at all.
+#------------------------------------------------------------------------------
+if (eval { require Graphics::Toolkit::Color; 1 }
+	&& !Graphics::Toolkit::Color->can('rgb')
+	&& Graphics::Toolkit::Color->can('values')) {
+	no strict 'refs';
+	*{'Graphics::Toolkit::Color::rgb'} = sub { $_[0]->values(in => 'RGB', as => 'list') };
+}
+
+#------------------------------------------------------------------------------
 # Run
 #------------------------------------------------------------------------------
 require 'Tagger_MAT.pl';

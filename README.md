@@ -26,6 +26,8 @@ Nini, A. (2019). The Multi-Dimensional Analysis Tagger. In Berber Sardinha, T. &
 
 All other Perl modules the programs use (`Encode::Guess`, `Getopt::Long`, `File::Copy`, `POSIX` and others) come with Perl. The Stanford POS tagger does not need to be installed separately: the same version as in MAT for Windows is included in `standford-tagger/` (see below). Tested with Perl 5.34 and OpenJDK 11 on Ubuntu 22.04.
 
+Newer releases of `Chart` (from v2.403) use the module `Graphics::Toolkit::Color`, whose version 2.00 removed a method that `Chart` still calls. Systems that install the latest of both, such as Manjaro, Arch Linux or a CPAN installation, would otherwise fail with `Can't locate object method "rgb" via package "Graphics::Toolkit::Color"`. `mat_cli.pl` adds the missing method in that case, so both old and new versions work. Tested with `Chart` 2.4.10 (Ubuntu) and with `Chart` v2.403.9 together with `Graphics::Toolkit::Color` 2.22.
+
 ### Installation
 
 On Debian, Ubuntu and derived distributions:
