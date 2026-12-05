@@ -73,3 +73,21 @@ Differences from the Windows GUI:
 - Texts are processed in alphabetical order, so they appear in that order in the CSV files and graphs. The GUI uses the order in which the file system lists them.
 
 Note for developers: the analysis modules read folders with `readdir` and start at index 2, assuming that `.` and `..` are always the first two entries. They also derive the number of texts from that, as `@files-2`. Windows (NTFS) usually returns entries in that order, but Linux and macOS file systems do not guarantee it. `mat_cli.pl` therefore replaces `readdir` for these modules with a version that returns `.` and `..` first, followed by the other entries sorted, without hidden files. The modules themselves are unchanged and still rely on this order when used without the CLI.
+
+### Tests
+
+The folder `t/` contains automated tests for `mat_cli.pl` and `mat_gui.pl`. Run them from the MAT folder with:
+
+```
+prove t/
+```
+
+| Test | Checks | Needs |
+|---|---|---|
+| `t/01_cli_options.t` | help, invalid options and input, missing tagger | the Perl modules for graphs |
+| `t/02_cli_analysis.t` | tagging and analysis of a small test corpus (folder and single file) against expected Dimension scores, all options, hidden files, the feature view | also Java |
+| `t/03_gui.t` | the window: running an analysis, error dialogs, *Open results*, *Inspect*, *Cancel* | also Perl/Tk and Xvfb |
+
+Tests whose requirements are missing are skipped. The test corpus is in `t/data/corpus/` and the expected scores, as produced by the bundled Stanford tagger, are in `t/data/expected_dimensions.csv`. The tests work on temporary copies, so the repository stays unchanged; set `MAT_TEST_KEEP=1` to keep the copies for inspection.
+
+The GUI test opens its window on a virtual display (Xvfb, Debian/Ubuntu package `xvfb`) so that nothing appears on the screen; to watch it on a real display instead, run `MAT_TEST_DISPLAY=:0 prove -v t/03_gui.t`. It replaces `xdg-open` (or `open` on macOS) with a stand-in that records what would be opened, so no browser or file manager starts.
