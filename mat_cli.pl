@@ -99,7 +99,8 @@ Analysis options:
 
 Stanford tagger options (tag, tag-analyze):
   --stanford-dir DIR     folder holding the Stanford POS tagger
-                         (default: \$MAT_STANFORD_DIR, else the MAT folder)
+                         (default: \$MAT_STANFORD_DIR, else standford-tagger/
+                         in the MAT folder, else the MAT folder itself)
   --stanford-jar FILE    tagger jar (default: stanford-postagger.jar in that folder)
   --model FILE           tagger model (default: wsj-0-18-left3words.tagger, or
                          models/english-left3words-distsim.tagger if that is missing)
@@ -248,7 +249,8 @@ sub run_inspect {
 }
 
 sub setup_stanford {
-	my $sdir = $opt{'stanford-dir'} // $ENV{MAT_STANFORD_DIR} // $script_dir;
+	my $sdir = $opt{'stanford-dir'} // $ENV{MAT_STANFORD_DIR}
+		// (-d "$script_dir/standford-tagger" ? "$script_dir/standford-tagger" : $script_dir);
 	-d $sdir or fail("Stanford tagger folder $sdir not found (use --stanford-dir or MAT_STANFORD_DIR)");
 	$sdir = abs_path($sdir);
 

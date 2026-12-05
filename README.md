@@ -27,6 +27,6 @@ perl mat_cli.pl tag-analyze  PATH   # tag, then analyse
 perl mat_cli.pl inspect      FILE   # HTML view of the Dimension features of one *_MAT.txt file
 ```
 
-The options match the GUI settings: `--all-tags`, `--zscore-correction`, `--ttr N` and `--dims 1,2,...`. Point the CLI at the Stanford tagger with `--stanford-dir DIR` or the `MAT_STANFORD_DIR` environment variable. It uses `wsj-0-18-left3words.tagger` if that model is present (as the Windows version does), and otherwise `models/english-left3words-distsim.tagger`. Use `--model` to choose a different model. Run `perl mat_cli.pl --help` for the full list.
+The options match the GUI settings: `--all-tags`, `--zscore-correction`, `--ttr N` and `--dims 1,2,...`. The Stanford tagger 4.2.0 is included in `standford-tagger/` and is used by default. To use another copy, set `--stanford-dir DIR` or the `MAT_STANFORD_DIR` environment variable. It uses `wsj-0-18-left3words.tagger` if that model is present (as the Windows version does), and otherwise `models/english-left3words-distsim.tagger`. Use `--model` to choose a different model. Run `perl mat_cli.pl --help` for the full list.
 
 Results are written to the same places as in the Windows version. As in the GUI, curly quotes in the input texts are replaced with straight quotes in place before tagging.
