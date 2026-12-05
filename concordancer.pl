@@ -130,7 +130,7 @@ sub Concordancer {
 		}
 
 		$path_logo = $0;
-		$path_logo =~ s/MAT.exe/logo.png/;
+		$path_logo =~ s/[^\/\\]+$/logo.png/; #logo.png sits next to MAT.exe or mat_cli.pl
 
 		open (OUT4, ">$input_dir//$file_name"."_features.html") or die;
 
@@ -308,7 +308,15 @@ sub Concordancer {
 
 	close (OUT4);
 
-	system ("$input_dir//$file_name"."_features.html");
+	if ($^O eq 'MSWin32') {
+
+		system ("$input_dir//$file_name"."_features.html");
+
+	} else {
+
+		print "Feature view written to $input_dir/$file_name"."_features.html\n";
+
+	}
 
 	#close everything
 	@word = ();

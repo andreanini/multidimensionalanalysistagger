@@ -8,3 +8,25 @@ When citing the code, please use the following book chapter:
 
 Nini, A. (2019). The Multi-Dimensional Analysis Tagger. In Berber Sardinha, T. & Veirano Pinto M. (eds), ["Multi-Dimensional Analysis: Research Methods and Current Issues"](https://www.bloomsbury.com/uk/multi-dimensional-analysis-9781350023840/), 67-94, London; New York: Bloomsbury Academic.
 [[Download pre-print]](https://niniandrea.files.wordpress.com/2019/06/pre-print-the-multidimensional-analysis-tagger.pdf)
+
+## Command-line version for Linux and macOS
+
+`mat_cli.pl` runs the same analysis without the Windows GUI.
+
+Requirements:
+
+- Perl 5 with the modules `GD`, `Chart` and `Data::Dump` (Debian/Ubuntu: `sudo apt install libgd-perl libchart-perl libdata-dump-perl`; otherwise `cpanm GD Chart Data::Dump`)
+- Java and the [Stanford POS tagger](https://nlp.stanford.edu/software/tagger.shtml) (needed for `tag` and `tag-analyze` only)
+
+Usage:
+
+```
+perl mat_cli.pl tag          PATH   # tag a .txt file or a folder of .txt files
+perl mat_cli.pl analyze      PATH   # analyse a MAT tagged file or folder (*_MAT.txt)
+perl mat_cli.pl tag-analyze  PATH   # tag, then analyse
+perl mat_cli.pl inspect      FILE   # HTML view of the Dimension features of one *_MAT.txt file
+```
+
+The options match the GUI settings: `--all-tags`, `--zscore-correction`, `--ttr N` and `--dims 1,2,...`. Point the CLI at the Stanford tagger with `--stanford-dir DIR` or the `MAT_STANFORD_DIR` environment variable. It uses `wsj-0-18-left3words.tagger` if that model is present (as the Windows version does), and otherwise `models/english-left3words-distsim.tagger`. Use `--model` to choose a different model. Run `perl mat_cli.pl --help` for the full list.
+
+Results are written to the same places as in the Windows version. As in the GUI, curly quotes in the input texts are replaced with straight quotes in place before tagging.

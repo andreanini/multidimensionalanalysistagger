@@ -100,7 +100,12 @@ sub Tagger_MAT {
 
 			&curly_correct;
 
-			$command = "java -mx300m -classpath stanford-postagger.jar edu.stanford.nlp.tagger.maxent.MaxentTagger -model wsj-0-18-left3words.tagger -textFile \"$dir\\$files[$i]\" >  \"$dir\\ST_$folders[$#folders]\\ST_$files[$i]\"";
+			#jar, model and memory can be overridden (e.g. by the CLI); the defaults are those of the Windows GUI
+			$stanford_jar   = 'stanford-postagger.jar'      unless defined $stanford_jar;
+			$stanford_model = 'wsj-0-18-left3words.tagger'  unless defined $stanford_model;
+			$java_mem       = '300m'                        unless defined $java_mem;
+
+			$command = "java -mx$java_mem -classpath \"$stanford_jar\" edu.stanford.nlp.tagger.maxent.MaxentTagger -model \"$stanford_model\" -textFile \"$dir/$files[$i]\" >  \"$dir/ST_$folders[$#folders]/ST_$files[$i]\"";
 
 			system("$command");
 
