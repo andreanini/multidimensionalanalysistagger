@@ -51,14 +51,16 @@ sub new { my ($class, %args) = @_; return bless {%args}, $class; }
 sub Change {
 	my ($self, %args) = @_;
 	my $text = $args{-text};
-	return if $self->{quiet} || !defined $text || $text =~ /^\s*$/;
+	return if !defined $text || $text =~ /^\s*$/;
+	if ($self->{machine}) { print STDOUT "#status $text\n"; return; }
+	return if $self->{quiet};
 	print STDERR "$text\n";
 }
 
-# progress bar
-sub SetRange { }
-sub DeltaPos { }
-sub SetPos   { }
+# progress bar: silent, or "#progress ..." lines on STDOUT for front ends (--progress)
+sub SetRange { my ($self, $min, $max) = @_; print STDOUT "#progress range $max\n" if $self->{machine}; }
+sub DeltaPos { my ($self, $step)      = @_; print STDOUT "#progress step $step\n" if $self->{machine}; }
+sub SetPos   { my ($self, $pos)       = @_; print STDOUT "#progress pos $pos\n"   if $self->{machine}; }
 
 # dialog windows
 sub Show    { }
@@ -95,7 +97,8 @@ Analysis options:
   --all-tags             count all tags (default: only Biber's VASW tags)
   --zscore-correction    apply the z-score correction
   --ttr N                tokens used for the type/token ratio (default: 400)
-  --dims LIST            dimensions to plot or highlight, e.g. 1,3,5 (default: 1-6)
+  --dims LIST            dimensions to plot or highlight, e.g. 1,3,5, or none
+                         (default: 1-6)
 
 Stanford tagger options (tag, tag-analyze):
   --stanford-dir DIR     folder holding the Stanford POS tagger
@@ -108,6 +111,8 @@ Stanford tagger options (tag, tag-analyze):
 
 General:
   -q, --quiet            only print errors
+      --progress         print status and progress as "#status ..." and
+                         "#progress ..." lines on stdout (for front ends)
   -h, --help             show this help
 
 Results are written next to the input, as in the Windows version:
@@ -124,7 +129,7 @@ my %opt = (ttr => 400, 'java-mem' => '1g', dims => '1,2,3,4,5,6');
 GetOptions(\%opt,
 	'all-tags', 'zscore-correction', 'ttr=i', 'dims=s',
 	'stanford-dir=s', 'stanford-jar=s', 'model=s', 'java-mem=s',
-	'quiet|q', 'help|h',
+	'quiet|q', 'progress', 'help|h',
 ) or usage(2);
 usage(0) if $opt{help};
 
@@ -135,7 +140,7 @@ fail("unknown command '$command'") unless $commands{$command};
 fail("--ttr must be a positive number") unless $opt{ttr} > 0;
 
 my %dims;
-for my $d (split /\s*,\s*/, $opt{dims}) {
+for my $d ($opt{dims} eq 'none' ? () : split /\s*,\s*/, $opt{dims}) {
 	fail("--dims takes numbers from 1 to 6, got '$d'") unless $d =~ /^[1-6]$/;
 	$dims{$d} = 1;
 }
@@ -148,8 +153,9 @@ $path = abs_path($path);
 #------------------------------------------------------------------------------
 my $widget = sub { MAT::CLI::Widget->new(@_) };
 
-$status            = $widget->(quiet => $opt{quiet});
-$progress_bar      = $widget->();
+$| = 1 if $opt{progress}; # front ends read the lines as they come
+$status            = $widget->(quiet => $opt{quiet}, machine => $opt{progress});
+$progress_bar      = $widget->(machine => $opt{progress});
 $prompt_window     = $widget->();
 $concordance_window = $widget->();
 $dimensions_window = $widget->();

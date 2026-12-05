@@ -29,6 +29,8 @@ perl mat_cli.pl inspect      FILE   # HTML view of the Dimension features of one
 
 The options match the GUI settings: `--all-tags`, `--zscore-correction`, `--ttr N` and `--dims 1,2,...`. The folder `standford-tagger/` contains the same Stanford tagger as the Windows version (3.1.4 with `wsj-0-18-left3words.tagger`), and the CLI uses it by default. To use another copy, set `--stanford-dir DIR` or the `MAT_STANFORD_DIR` environment variable. It uses `wsj-0-18-left3words.tagger` if that model is present (as the Windows version does), and otherwise `models/english-left3words-distsim.tagger`. Use `--model` to choose a different model. Run `perl mat_cli.pl --help` for the full list.
 
+There is also a graphical version, `mat_gui.pl`, with the same buttons and settings as the Windows GUI. It needs Perl/Tk (Debian/Ubuntu: `sudo apt install perl-tk`; otherwise `cpanm Tk`) and runs the analysis through `mat_cli.pl` in the background, so the window stays responsive and a run can be cancelled. Start it with `perl mat_gui.pl`. Choose the input with *File...* or *Folder...*; drag and drop is not supported. *Inspect* opens the feature view in the default browser, and *Open results* opens the results folder.
+
 Results are written to the same places as in the Windows version. As in the GUI, curly quotes in the input texts are replaced with straight quotes in place before tagging.
 
 Differences from the Windows GUI:
