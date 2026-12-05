@@ -9,16 +9,50 @@ When citing the code, please use the following book chapter:
 Nini, A. (2019). The Multi-Dimensional Analysis Tagger. In Berber Sardinha, T. & Veirano Pinto M. (eds), ["Multi-Dimensional Analysis: Research Methods and Current Issues"](https://www.bloomsbury.com/uk/multi-dimensional-analysis-9781350023840/), 67-94, London; New York: Bloomsbury Academic.
 [[Download pre-print]](https://niniandrea.files.wordpress.com/2019/06/pre-print-the-multidimensional-analysis-tagger.pdf)
 
-## Command-line version for Linux and macOS
+## Linux and macOS: command-line and graphical version
 
-`mat_cli.pl` runs the same analysis without the Windows GUI.
+`mat_cli.pl` (command line) and `mat_gui.pl` (window) run the same analysis as MAT for Windows.
 
-Requirements:
+### Dependencies
 
-- Perl 5 with the modules `GD`, `Chart` and `Data::Dump` (Debian/Ubuntu: `sudo apt install libgd-perl libchart-perl libdata-dump-perl`; otherwise `cpanm GD Chart Data::Dump`)
-- Java and the [Stanford POS tagger](https://nlp.stanford.edu/software/tagger.shtml) (needed for `tag` and `tag-analyze` only)
+| Dependency | Needed for | Debian/Ubuntu package |
+|---|---|---|
+| Perl 5 | everything | `perl` (usually preinstalled) |
+| Perl module `GD` | graphs | `libgd-perl` |
+| Perl module `Chart` | graphs | `libchart-perl` |
+| Perl module `Data::Dump` | graphs | `libdata-dump-perl` |
+| Perl/Tk (`Tk`) | the graphical version `mat_gui.pl` only | `perl-tk` |
+| Java runtime | tagging (`tag`, `tag-analyze`) | `default-jre-headless` |
 
-Usage:
+All other Perl modules the programs use (`Encode::Guess`, `Getopt::Long`, `File::Copy`, `POSIX` and others) come with Perl. The Stanford POS tagger does not need to be installed separately: the same version as in MAT for Windows is included in `standford-tagger/` (see below). Tested with Perl 5.34 and OpenJDK 11 on Ubuntu 22.04.
+
+### Installation
+
+On Debian, Ubuntu and derived distributions:
+
+```
+sudo apt install libgd-perl libchart-perl libdata-dump-perl perl-tk default-jre-headless
+```
+
+Leave out `perl-tk` if you only use the command-line version.
+
+On other systems, install a Java runtime and the GD graphics library with its development files (for example `libgd-dev` or `gd`) using the system's package manager, then install the Perl modules from CPAN:
+
+```
+cpanm GD Chart Data::Dump Tk
+```
+
+(`cpanm` is in the package `cpanminus`; `cpan GD Chart Data::Dump Tk` works as well.) Building `Tk` from CPAN also needs a C compiler and the X11 development files. On macOS, the graphical version needs an X11 server such as [XQuartz](https://www.xquartz.org/).
+
+To check that everything is in place:
+
+```
+perl -MGD -MChart::ErrorBars -MData::Dump -e 'print "graphs: ok\n"'
+perl -MTk -e 'print "GUI: ok\n"'
+java -version
+```
+
+### Usage
 
 ```
 perl mat_cli.pl tag          PATH   # tag a .txt file or a folder of .txt files
@@ -29,7 +63,7 @@ perl mat_cli.pl inspect      FILE   # HTML view of the Dimension features of one
 
 The options match the GUI settings: `--all-tags`, `--zscore-correction`, `--ttr N` and `--dims 1,2,...`. The folder `standford-tagger/` contains the same Stanford tagger as the Windows version (3.1.4 with `wsj-0-18-left3words.tagger`), and the CLI uses it by default. To use another copy, set `--stanford-dir DIR` or the `MAT_STANFORD_DIR` environment variable. It uses `wsj-0-18-left3words.tagger` if that model is present (as the Windows version does), and otherwise `models/english-left3words-distsim.tagger`. Use `--model` to choose a different model. Run `perl mat_cli.pl --help` for the full list.
 
-There is also a graphical version, `mat_gui.pl`, with the same buttons and settings as the Windows GUI. It needs Perl/Tk (Debian/Ubuntu: `sudo apt install perl-tk`; otherwise `cpanm Tk`) and runs the analysis through `mat_cli.pl` in the background, so the window stays responsive and a run can be cancelled. Start it with `perl mat_gui.pl`. Choose the input with *File...* or *Folder...*; drag and drop is not supported. *Inspect* opens the feature view in the default browser, and *Open results* opens the results folder.
+There is also a graphical version, `mat_gui.pl`, with the same buttons and settings as the Windows GUI. It needs Perl/Tk (see Dependencies) and runs the analysis through `mat_cli.pl` in the background, so the window stays responsive and a run can be cancelled. Start it with `perl mat_gui.pl`. Choose the input with *File...* or *Folder...*; drag and drop is not supported. *Inspect* opens the feature view in the default browser, and *Open results* opens the results folder.
 
 Results are written to the same places as in the Windows version. As in the GUI, curly quotes in the input texts are replaced with straight quotes in place before tagging.
 
